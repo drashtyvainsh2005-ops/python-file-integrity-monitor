@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Settings — File Integrity Monitor{% endblock %}
+{% block content %}
+<header class="page-header">
+  <div><h1>Settings</h1><p class="sub">Configure how the monitor behaves</p></div>
+</header>
+
+<section class="panel">
+  <form method="POST" class="settings-form">
+    <div class="setting-row">
+      <div><strong>Scan Subfolders</strong><p class="muted small">Controlled per-folder from the Monitored Folder page.</p></div>
+      <span class="badge badge-gray">{{ 'ON' if settings.scan_subfolders == '1' else 'OFF' }}</span>
+    </div>
+
+    <div class="setting-row">
+      <div><strong>Hash Algorithm</strong></div>
+      <span class="badge badge-gray">{{ settings.hash_algorithm }}</span>
+    </div>
+
+    <div class="setting-row">
+      <div><strong>Keep Scan History</strong></div>
+      <label class="switch"><input type="checkbox" name="keep_scan_history" {{ 'checked' if settings.keep_scan_history == '1' }}><span></span></label>
+    </div>
+
+    <div class="setting-row">
+      <div><strong>Require confirmation before updating baseline</strong></div>
+      <label class="switch"><input type="checkbox" name="require_confirm_baseline" {{ 'checked' if settings.require_confirm_baseline == '1' }}><span></span></label>
+    </div>
+
+    <div class="setting-row">
+      <div><strong>Require password for deleting security events</strong></div>
+      <label class="switch"><input type="checkbox" name="require_password_delete_event" {{ 'checked' if settings.require_password_delete_event == '1' }}><span></span></label>
+    </div>
+
+    <div class="setting-row">
+      <div><strong>Session timeout (minutes)</strong></div>
+      <input type="number" name="session_timeout_minutes" value="{{ settings.session_timeout_minutes }}" min="5" max="240" class="text-input-sm">
+    </div>
+
+    <div class="setting-row">
+      <div><strong>Theme preference</strong></div>
+      <select name="theme" class="text-input-sm">
+        <option value="dark" {{ 'selected' if settings.theme == 'dark' }}>Dark</option>
+        <option value="light" {{ 'selected' if settings.theme == 'light' }}>Light</option>
+      </select>
+    </div>
+
+    <div class="setting-row">
+      <div><strong>Change Password</strong><p class="muted small">Leave blank to keep your current password.</p></div>
+      <input type="password" name="new_password" placeholder="New password" class="text-input-sm">
+    </div>
+
+    <button type="submit" class="btn btn-primary">Save Settings</button>
+  </form>
+</section>
+{% endblock %}

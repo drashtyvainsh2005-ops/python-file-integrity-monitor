@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Reports — File Integrity Monitor{% endblock %}
+{% block content %}
+<header class="page-header">
+  <div><h1>Integrity Report</h1><p class="sub">Summary of the monitored folder's current state</p></div>
+  <a href="{{ url_for('download_report') }}" class="btn btn-primary">Download PDF</a>
+</header>
+
+<section class="panel report-panel">
+  <h2>FILE INTEGRITY REPORT</h2>
+  <div class="kv-grid">
+    <div><span class="kv-label">Monitored Folder</span><span class="kv-value">{{ data.folder }}</span></div>
+    <div><span class="kv-label">Baseline Created</span><span class="kv-value">{{ data.baseline_created }}</span></div>
+    <div><span class="kv-label">Last Scan</span><span class="kv-value">{{ data.last_scan }}</span></div>
+  </div>
+  <hr class="divider">
+  <div class="kv-grid">
+    <div><span class="kv-label">Total Files</span><span class="kv-value">{{ data.total_files }}</span></div>
+    <div><span class="kv-label">Unchanged</span><span class="kv-value">{{ data.unchanged }}</span></div>
+    <div><span class="kv-label">Modified</span><span class="kv-value">{{ data.modified }}</span></div>
+    <div><span class="kv-label">Added</span><span class="kv-value">{{ data.added }}</span></div>
+    <div><span class="kv-label">Deleted</span><span class="kv-value">{{ data.deleted }}</span></div>
+  </div>
+  <hr class="divider">
+  <div class="kv-grid">
+    <div><span class="kv-label">Active Alerts</span><span class="kv-value">{{ data.active_alerts }}</span></div>
+    <div><span class="kv-label">Resolved Alerts</span><span class="kv-value">{{ data.resolved_alerts }}</span></div>
+  </div>
+  <div class="report-result {{ 'result-ok' if data.result == 'NO SCAN YET' or 'CHANGES' not in data.result else 'result-warn' }}">
+    Overall Result: {{ data.result }}
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}File Integrity Monitor{% endblock %}</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar">
+    <div class="brand">
+      <span class="brand-icon">&#128272;</span>
+      <div>
+        <div class="brand-title">FILE INTEGRITY</div>
+        <div class="brand-sub">MONITOR</div>
+      </div>
+    </div>
+
+    <nav class="nav">
+      <a href="{{ url_for('dashboard') }}" class="{{ 'active' if request.endpoint=='dashboard' }}">
+        <span class="ic">&#127968;</span> Dashboard</a>
+      <a href="{{ url_for('folder_page') }}" class="{{ 'active' if request.endpoint=='folder_page' }}">
+        <span class="ic">&#128193;</span> Monitored Folder</a>
+      <a href="{{ url_for('integrity_scan') }}" class="{{ 'active' if request.endpoint=='integrity_scan' }}">
+        <span class="ic">&#128269;</span> Integrity Scan</a>
+      <a href="{{ url_for('alerts_page') }}" class="{{ 'active' if request.endpoint=='alerts_page' }}">
+        <span class="ic">&#128680;</span> Security Alerts</a>
+      <a href="{{ url_for('events_page') }}" class="{{ 'active' if request.endpoint=='events_page' }}">
+        <span class="ic">&#128203;</span> Event History</a>
+      <a href="{{ url_for('history_page') }}" class="{{ 'active' if request.endpoint=='history_page' }}">
+        <span class="ic">&#128337;</span> Scan History</a>
+      <a href="{{ url_for('reports_page') }}" class="{{ 'active' if request.endpoint=='reports_page' }}">
+        <span class="ic">&#128202;</span> Reports</a>
+      <a href="{{ url_for('settings_page') }}" class="{{ 'active' if request.endpoint=='settings_page' }}">
+        <span class="ic">&#9881;</span> Settings</a>
+      <a href="{{ url_for('about_page') }}" class="{{ 'active' if request.endpoint=='about_page' }}">
+        <span class="ic">&#8505;</span> About</a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="logged-in">Logged in as<br><strong>{{ session.get('username','') }}</strong></div>
+      <a href="{{ url_for('logout') }}" class="logout-btn">Logout</a>
+    </div>
+  </aside>
+
+  <main class="content">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="flash-stack">
+        {% for category, message in messages %}
+          <div class="flash flash-{{ category }}">{{ message }}</div>
+        {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+  </main>
+</div>
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

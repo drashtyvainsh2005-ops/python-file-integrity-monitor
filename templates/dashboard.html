@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — File Integrity Monitor{% endblock %}
+{% block content %}
+<header class="page-header">
+  <div>
+    <h1>FILE INTEGRITY MONITOR</h1>
+    <p class="sub">Local File Integrity &amp; Change Detection</p>
+  </div>
+  <div class="header-meta">
+    <div><span class="dot {{ 'dot-green' if baseline else 'dot-gray' }}"></span>
+      {{ 'System Active' if baseline else 'No Baseline' }}</div>
+    <div>Last scan: {{ latest_scan.timestamp if latest_scan else 'Never' }}</div>
+  </div>
+</header>
+
+<section class="stat-grid">
+  <div class="stat-card"><div class="stat-label">Total Files</div><div class="stat-value">{{ stats.total }}</div></div>
+  <div class="stat-card"><div class="stat-label">Unchanged</div><div class="stat-value stat-green">{{ stats.unchanged }}</div></div>
+  <div class="stat-card"><div class="stat-label">Modified</div><div class="stat-value stat-orange">{{ stats.modified }}</div></div>
+  <div class="stat-card"><div class="stat-label">Added</div><div class="stat-value stat-blue">{{ stats.added }}</div></div>
+  <div class="stat-card"><div class="stat-label">Deleted</div><div class="stat-value stat-red">{{ stats.deleted }}</div></div>
+  <div class="stat-card"><div class="stat-label">Active Alerts</div><div class="stat-value stat-red">{{ stats.active_alerts }}</div></div>
+</section>
+
+<section class="panel">
+  <div class="panel-header">
+    <h2>Monitored Folder</h2>
+    <a href="{{ url_for('folder_page') }}" class="btn btn-secondary btn-sm">Manage</a>
+  </div>
+  {% if folder %}
+    <p class="folder-path">{{ folder.folder_path }}</p>
+  {% else %}
+    <div class="empty-state">
+      <p>No folder selected. Select a folder to begin monitoring.</p>
+      <a href="{{ url_for('folder_page') }}" class="btn btn-primary">Select Folder</a>
+    </div>
+  {% endif %}
+</section>
+
+<section class="panel">
+  <div class="panel-header">
+    <h2>Recent Security Alerts</h2>
+    <a href="{{ url_for('alerts_page') }}" class="btn btn-secondary btn-sm">View All</a>
+  </div>
+  {% if active_alerts %}
+    <ul class="alert-list">
+    {% for a in active_alerts %}
+      <li class="alert-item alert-{{ a.event_type|lower }}">
+        <span class="alert-type">{{ a.event_type }}</span>
+        <span class="alert-file">{{ a.file_name }}</span>
+        <span class="alert-desc">{{ a.description }}</span>
+        <span class="alert-time">{{ a.timestamp }}</span>
+      </li>
+    {% endfor %}
+    </ul>
+  {% else %}
+    <div class="empty-state"><p>No active alerts. Integrity verified.</p></div>
+  {% endif %}
+</section>
+{% endblock %}

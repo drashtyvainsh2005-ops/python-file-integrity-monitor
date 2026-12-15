@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% block title %}Integrity Scan — File Integrity Monitor{% endblock %}
+{% block content %}
+<header class="page-header">
+  <div><h1>Integrity Scan</h1><p class="sub">Results of the latest comparison against the trusted baseline</p></div>
+</header>
+
+{% if not scan %}
+  <div class="panel">
+    <div class="empty-state">
+      <p>No scan has been run yet.</p>
+      <a href="{{ url_for('folder_page') }}" class="btn btn-primary">Go to Monitored Folder</a>
+    </div>
+  </div>
+{% else %}
+
+  {% if scan.result == 'NO CHANGES' %}
+    <div class="result-banner result-ok">
+      <span class="result-icon">&#10003;</span>
+      <div>
+        <strong>INTEGRITY VERIFIED</strong>
+        <p>No changes were detected since the baseline was created.</p>
+      </div>
+    </div>
+  {% else %}
+    <div class="result-banner result-warn">
+      <span class="result-icon">&#9888;</span>
+      <div>
+        <strong>CHANGES DETECTED</strong>
+        <p>{{ scan.modified }} Modified &nbsp;·&nbsp; {{ scan.added }} Added &nbsp;·&nbsp; {{ scan.deleted }} Deleted</p>
+      </div>
+    </div>
+  {% endif %}
+
+  <section class="panel">
+    <div class="panel-header"><h2>File Integrity Table</h2><span class="muted">Scanned: {{ scan.timestamp }}</span></div>
+    <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>File Name</th><th>Relative Path</th><th>Status</th>
+          <th>Previous SHA-256</th><th>Current SHA-256</th><th>Size</th><th>Detected</th><th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in results %}
+        <tr>
+          <td>{{ r.file_name }}</td>
+          <td class="mono small">{{ r.relative_path }}</td>
+          <td>
+            {% if r.status == 'MODIFIED' %}<span class="badge badge-orange">MODIFIED</span>
+            {% elif r.status == 'ADDED' %}<span class="badge badge-blue">ADDED</span>
+            {% elif r.status == 'DELETED' %}<span class="badge badge-red">DELETED</span>
+            {% else %}<span class="badge badge-green">UNCHANGED</span>{% endif %}
+          </td>
+          <td class="mono small">{{ (r.previous_sha256[:16] + '...') if r.previous_sha256 else '—' }}</td>
+          <td class="mono small">{{ (r.current_sha256[:16] + '...') if r.current_sha256 else '—' }}</td>
+          <td>{{ r.size if r.size is not none else '—' }}</td>
+          <td class="small">{{ r.detected_time }}</td>
+          <td><button class="btn btn-sm btn-secondary" onclick="showDetails({{ loop.index0 }})">View Details</button></td>
+        </tr>
+        {% else %}
+        <tr><td colspan="8" class="empty-cell">All monitored files match the baseline — no rows to show.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    </div>
+  </section>
+
+  <div id="detail-modal" class="modal-backdrop hidden">
+    <div class="modal">
+      <button class="modal-close" onclick="closeDetails()">&times;</button>
+      <div id="detail-content"></div>
+    </div>
+  </div>
+
+  <script>
+    const results = {{ results|tojson }};
+    function showDetails(i) {
+      const r = results[i];
+      document.getElementById('detail-content').innerHTML = `
+        <h3>${r.file_name}</h3>
+        <p class="mono small">${r.relative_path}</p>
+        <div class="kv-grid">
+          <div><span class="kv-label">Status</span><span class="kv-value">${r.status}</span></div>
+          <div><span class="kv-label">Detected</span><span class="kv-value">${r.detected_time}</span></div>
+          <div><span class="kv-label">Previous SHA-256</span><span class="kv-value mono small">${r.previous_sha256 || '—'}</span></div>
+          <div><span class="kv-label">Current SHA-256</span><span class="kv-value mono small">${r.current_sha256 || '—'}</span></div>
+        </div>
+        <p class="hint">A change only means the file's state differs from the baseline — it does not by itself indicate malware.</p>
+      `;
+      document.getElementById('detail-modal').classList.remove('hidden');
+    }
+    function closeDetails() { document.getElementById('detail-modal').classList.add('hidden'); }
+  </script>
+{% endif %}
+{% endblock %}

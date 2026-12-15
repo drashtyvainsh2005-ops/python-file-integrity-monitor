@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}About — File Integrity Monitor{% endblock %}
+{% block content %}
+<header class="page-header">
+  <div><h1>About This Project</h1><p class="sub">File Integrity Monitor &mdash; a local cybersecurity utility</p></div>
+</header>
+
+<section class="panel">
+  <h2>What It Does</h2>
+  <p>This application monitors a selected folder on your local computer and detects whether files have been
+     modified, added, or deleted, by comparing their current SHA-256 hashes against a trusted baseline snapshot.</p>
+</section>
+
+<section class="panel info-panel">
+  <h2>Change vs Attack</h2>
+  <p>A detected file modification does not automatically mean malware or an attack. The system only determines
+     that the current file differs from the trusted baseline. The user must investigate the reason for the change.
+     This is the key distinction between <strong>File Integrity Monitoring</strong> and
+     <strong>Antivirus / Malware Detection</strong>.</p>
+</section>
+
+<section class="panel">
+  <h2>Limitations</h2>
+  <ul class="bullet-list">
+    <li>Detects changes but does not prevent them.</li>
+    <li>Cannot determine who changed a file.</li>
+    <li>A modified file is not automatically malware.</li>
+    <li>Manual scanning does not provide real-time detection.</li>
+    <li>If an attacker can modify both the monitored files and the local baseline storage, the integrity system could potentially be bypassed.</li>
+    <li>Monitors a selected folder rather than an entire operating system.</li>
+  </ul>
+</section>
+
+<section class="panel">
+  <h2>Future Scope</h2>
+  <ul class="bullet-list">
+    <li>Real-time filesystem monitoring</li>
+    <li>Desktop/email notifications</li>
+    <li>Multiple monitored folders</li>
+    <li>Stronger protected/remote baseline storage</li>
+    <li>Multi-user authentication and role-based access control</li>
+    <li>Centralized logging / SIEM integration</li>
+    <li>Windows/Linux background service</li>
+  </ul>
+</section>
+
+<section class="panel">
+  <h2>Privacy</h2>
+  <p>The application operates entirely locally. There is no cloud storage, no external file uploads, and no
+     user tracking. Monitored files remain on your computer at all times.</p>
+</section>
+{% endblock %}

@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Scan History — File Integrity Monitor{% endblock %}
+{% block content %}
+<header class="page-header">
+  <div><h1>Scan History</h1><p class="sub">Every integrity scan that has been run</p></div>
+</header>
+
+<section class="panel">
+  {% if scans %}
+    <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr><th>Scan</th><th>Timestamp</th><th>Files</th><th>Changes</th><th>Result</th><th></th></tr>
+      </thead>
+      <tbody>
+        {% for s in scans %}
+        <tr>
+          <td>Scan #{{ s.id }}</td>
+          <td class="small">{{ s.timestamp }}</td>
+          <td>{{ s.total_files }}</td>
+          <td>{{ s.modified + s.added + s.deleted }}</td>
+          <td>
+            {% if s.result == 'NO CHANGES' %}<span class="badge badge-green">No Changes</span>
+            {% else %}<span class="badge badge-orange">Changes Detected</span>{% endif %}
+          </td>
+          <td><a href="{{ url_for('integrity_scan', scan_id=s.id) }}" class="btn btn-sm btn-secondary">View</a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    </div>
+  {% else %}
+    <div class="empty-state"><p>No scans have been run yet.</p></div>
+  {% endif %}
+</section>
+{% endblock %}

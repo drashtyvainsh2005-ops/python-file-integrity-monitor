@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Event History — File Integrity Monitor{% endblock %}
+{% block content %}
+<header class="page-header">
+  <div><h1>Security Event Log</h1><p class="sub">Complete history of every detected change</p></div>
+</header>
+
+<section class="panel">
+  <div class="table-wrap">
+  <table class="data-table">
+    <thead>
+      <tr><th>Event ID</th><th>Timestamp</th><th>Type</th><th>File</th><th>Path</th><th>Description</th><th>Status</th></tr>
+    </thead>
+    <tbody>
+      {% for e in events %}
+      <tr>
+        <td>#{{ e.id }}</td>
+        <td class="small">{{ e.timestamp }}</td>
+        <td>
+          {% if e.event_type == 'MODIFIED' %}<span class="badge badge-orange">MODIFIED</span>
+          {% elif e.event_type == 'ADDED' %}<span class="badge badge-blue">ADDED</span>
+          {% else %}<span class="badge badge-red">DELETED</span>{% endif %}
+        </td>
+        <td>{{ e.file_name }}</td>
+        <td class="mono small">{{ e.relative_path }}</td>
+        <td>{{ e.description }}</td>
+        <td>
+          {% if e.status == 'Active' %}<span class="badge badge-red">Active</span>
+          {% elif e.status == 'Resolved' %}<span class="badge badge-green">Resolved</span>
+          {% else %}<span class="badge badge-gray">Dismissed</span>{% endif %}
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="7" class="empty-cell">No events recorded yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</section>
+{% endblock %}

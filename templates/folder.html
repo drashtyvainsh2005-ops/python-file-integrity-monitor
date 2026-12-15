@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}Monitored Folder — File Integrity Monitor{% endblock %}
+{% block content %}
+<header class="page-header">
+  <div><h1>Monitored Folder / File</h1><p class="sub">Select and manage what's being monitored</p></div>
+</header>
+
+<section class="panel">
+  <h2>Select Folder or File</h2>
+  <form method="POST" class="inline-form">
+    <input type="text" name="folder_path" placeholder="e.g. C:\Users\User\Documents\ImportantFiles or C:\Users\User\Documents\config.txt"
+           value="{{ folder.folder_path if folder else '' }}" required class="text-input-wide">
+    <label class="checkbox-label">
+      <input type="checkbox" name="scan_subfolders"
+        {{ 'checked' if not folder or folder.scan_subfolders }}> Include subfolders (ignored if you entered a single file)
+    </label>
+    <button type="submit" class="btn btn-primary">Save</button>
+  </form>
+  <p class="hint">Since this app runs locally on your PC, enter the full path of either a folder to monitor recursively, or a single file to monitor by itself.</p>
+</section>
+
+{% if folder %}
+<section class="panel">
+  <div class="panel-header"><h2>Baseline</h2></div>
+  {% if baseline %}
+    <div class="kv-grid">
+      <div><span class="kv-label">Baseline created</span><span class="kv-value">{{ baseline.created_at }}</span></div>
+      <div><span class="kv-label">Files in baseline</span><span class="kv-value">{{ file_count }}</span></div>
+      <div><span class="kv-label">Last scan</span><span class="kv-value">{{ latest_scan.timestamp if latest_scan else 'Never' }}</span></div>
+      <div><span class="kv-label">Subfolder scanning</span><span class="kv-value">{{ 'Enabled' if folder.scan_subfolders else 'Disabled' }}</span></div>
+    </div>
+  {% else %}
+    <div class="empty-state">
+      <p>No baseline created. Create a trusted baseline to begin integrity monitoring.</p>
+    </div>
+  {% endif %}
+
+  <div class="action-row">
+    <button id="btn-baseline" class="btn btn-primary">
+      {{ 'Update Baseline' if baseline else 'Create Baseline' }}
+    </button>
+    <button id="btn-scan" class="btn btn-secondary" {{ 'disabled' if not baseline }}>Verify Integrity / Scan Now</button>
+  </div>
+  <div id="folder-status" class="status-line"></div>
+</section>
+{% endif %}
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+const baselineBtn = document.getElementById('btn-baseline');
+const scanBtn = document.getElementById('btn-scan');
+const statusEl = document.getElementById('folder-status');
+
+if (baselineBtn) {
+  baselineBtn.addEventListener('click', async () => {
+    const confirmNeeded = {{ 'true' if baseline else 'false' }};
+    if (confirmNeeded && !confirm('This will replace the current trusted baseline with the current folder state. Continue?')) return;
+    statusEl.textContent = 'Creating baseline...';
+    const res = await fetch("{{ url_for('api_create_baseline') }}", { method: 'POST' });
+    const data = await res.json();
+    if (data.ok) {
+      statusEl.textContent = `Baseline created with ${data.file_count} files.`;
+      setTimeout(() => location.reload(), 900);
+    } else {
+      statusEl.textContent = 'Error: ' + data.error;
+    }
+  });
+}
+
+if (scanBtn) {
+  scanBtn.addEventListener('click', async () => {
+    statusEl.textContent = 'Scanning...';
+    const res = await fetch("{{ url_for('api_scan') }}", { method: 'POST' });
+    const data = await res.json();
+    if (data.ok) {
+      window.location.href = data.redirect;
+    } else {
+      statusEl.textContent = 'Error: ' + data.error;
+    }
+  });
+}
+</script>
+{% endblock %}
